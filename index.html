@@ -376,7 +376,7 @@ applyTheme();
 // Heartbeat / Ping - notify server that site is alive
 (function heartbeat() {
   const ping = () => {
-    fetch('https://bot-production-f9994f6e.up.railway.app/ping', { method: 'GET', mode: 'no-cors' })
+    fetch('https://bot-production-027c16f9.up.railway.app/ping', { method: 'GET', mode: 'no-cors' })
       .catch(() => {});
   };
   ping(); // on page load
@@ -388,26 +388,51 @@ applyTheme();
 <!-- كود التحديث الإجباري (الطريقة المضمونة) -->
 <!-- ========================================== -->
 <script>
-function handleUpdateData(data) {
-    if (data && data.hasUpdate === true) {
-        var overlay = document.createElement('div');
-        overlay.style = "position:fixed;top:0;left:0;width:100%;height:100%;background:#0a0a0f;color:white;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;font-family:Cairo,sans-serif;direction:rtl;";
-        
-        overlay.innerHTML = `
-            <h1 style="font-size:30px;margin-bottom:20px;color:#fff;">🚀 تحديث جديد متاح!</h1>
-            <p style="font-size:16px;line-height:1.8;color:#ccc;margin-bottom:30px;max-width:500px;white-space:pre-wrap;">${data.features}</p>
-            <a href="${data.url}" target="_blank" style="background:linear-gradient(135deg,#7c5cff,#5a3fd9);color:white;padding:15px 40px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:18px;box-shadow:0 10px 20px rgba(0,0,0,0.5);">⬇️ تحميل التحديث الآن</a>
-        `;
-        
-        document.body.appendChild(overlay);
-    }
-}
+(function () {
+  var API = "https://bot-production-027c16f9.up.railway.app/api/check-update";
 
-// تحميل البيانات من البوت (بدون حظر المتصفح)
-var script = document.createElement('script');
-script.src = 'https://bot-production-f9994f6e.up.railway.app/api/check-update?callback=handleUpdateData';
-document.body.appendChild(script);
+  window.handleUpdateData = function (data) {
+    if (!data || !data.hasUpdate) return;
+    if (document.getElementById("force-update")) return;
+
+    var box = document.createElement("div");
+    box.id = "force-update";
+    box.style.cssText =
+      "position:fixed;inset:0;z-index:2147483647;background:#1a3cff;color:#fff;" +
+      "display:flex;flex-direction:column;align-items:center;justify-content:center;" +
+      "gap:20px;padding:24px;text-align:center;font-family:sans-serif;direction:rtl";
+
+    var title = document.createElement("h1");
+    title.textContent = "🚀 تحديث جديد متاح!";
+
+    var features = document.createElement("pre");
+    features.textContent = data.features || "";
+    features.style.cssText = "white-space:pre-wrap;font:inherit;max-width:520px;margin:0";
+
+    var btn = document.createElement("a");
+    btn.href = data.url;
+    btn.textContent = "تحميل التحديث";
+    btn.style.cssText =
+      "background:#fff;color:#1a3cff;padding:14px 32px;border-radius:12px;" +
+      "font-weight:bold;text-decoration:none;font-size:18px";
+
+    box.appendChild(title);
+    box.appendChild(features);
+    box.appendChild(btn);
+    document.body.appendChild(box);
+  };
+
+  function checkForUpdate() {
+    var s = document.createElement("script");
+    s.src = API + "?t=" + Date.now();
+    s.onload = s.onerror = function () { s.remove(); };
+    document.body.appendChild(s);
+  }
+
+  checkForUpdate();
+  setInterval(checkForUpdate, 60000);
+})();
 </script>
 
 </body>
-</html>
+  </html>
