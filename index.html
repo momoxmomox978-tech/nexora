@@ -320,6 +320,34 @@ function escapeHtml(t){const d=document.createElement('div');d.textContent=t;ret
 const tokenScreen=document.getElementById('token-screen'),mainScreen=document.getElementById('main-screen'),browserScreen=document.getElementById('browser-screen');
 const tokenInput=document.getElementById('token-input'),errorMsg=document.getElementById('error-msg');
 function showError(msg){errorMsg.textContent=msg;errorMsg.classList.add('show');setTimeout(()=>errorMsg.classList.remove('show'),3000)}
+
+// ==========================================
+// نظام التحقق الجديد (يقرأ من token.html)
+// ==========================================
+(function checkAuth() {
+    // إذا كان المستخدم قد تحقق مسبقاً
+    if (localStorage.getItem('nexora_auth') === 'yes') {
+        document.getElementById('token-screen').classList.remove('active');
+        document.getElementById('main-screen').classList.add('active');
+    } 
+    // إذا لم يكن قد تحقق، نتحقق من الرابط إذا كان يحتوي على توكن
+    else {
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+        if (token) {
+            fetch(`https://bot-production-027c16f9.up.railway.app/api/verify-token?token=${token}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.valid) {
+                        localStorage.setItem('nexora_auth', 'yes');
+                        document.getElementById('token-screen').classList.remove('active');
+                        document.getElementById('main-screen').classList.add('active');
+                    }
+                }).catch(err => console.log('Auth check failed', err));
+        }
+    }
+})();
+
 document.getElementById('confirm-btn').addEventListener('click',()=>{const val=tokenInput.value.trim();if(!val)return showError('الرجاء إدخال التوكن');if(val===SECRET_TOKEN){document.getElementById('success-flash').style.display='flex';setTimeout(()=>{document.getElementById('success-flash').style.display='none';tokenScreen.classList.remove('active');mainScreen.classList.add('active')},500)}else{showError('توكن غير صحيح');tokenInput.value='';tokenInput.focus()}});
 tokenInput.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('confirm-btn').click()});
 document.getElementById('no-token-btn').addEventListener('click',()=>showError('التوكن مطلوب · تواصل مع المطور'));
@@ -383,56 +411,5 @@ applyTheme();
   setInterval(ping, 12 * 60 * 60 * 1000); // every 12 hours
 })();
 </script>
-
-<!-- ========================================== -->
-<!-- كود التحديث الإجباري (الطريقة المضمونة) -->
-<!-- ========================================== -->
-<script>
-(function () {
-  var API = "https://bot-production-027c16f9.up.railway.app/api/check-update";
-
-  window.handleUpdateData = function (data) {
-    if (!data || !data.hasUpdate) return;
-    if (document.getElementById("force-update")) return;
-
-    var box = document.createElement("div");
-    box.id = "force-update";
-    box.style.cssText =
-      "position:fixed;inset:0;z-index:2147483647;background:#1a3cff;color:#fff;" +
-      "display:flex;flex-direction:column;align-items:center;justify-content:center;" +
-      "gap:20px;padding:24px;text-align:center;font-family:sans-serif;direction:rtl";
-
-    var title = document.createElement("h1");
-    title.textContent = "🚀 تحديث جديد متاح!";
-
-    var features = document.createElement("pre");
-    features.textContent = data.features || "";
-    features.style.cssText = "white-space:pre-wrap;font:inherit;max-width:520px;margin:0";
-
-    var btn = document.createElement("a");
-    btn.href = data.url;
-    btn.textContent = "تحميل التحديث";
-    btn.style.cssText =
-      "background:#fff;color:#1a3cff;padding:14px 32px;border-radius:12px;" +
-      "font-weight:bold;text-decoration:none;font-size:18px";
-
-    box.appendChild(title);
-    box.appendChild(features);
-    box.appendChild(btn);
-    document.body.appendChild(box);
-  };
-
-  function checkForUpdate() {
-    var s = document.createElement("script");
-    s.src = API + "?t=" + Date.now();
-    s.onload = s.onerror = function () { s.remove(); };
-    document.body.appendChild(s);
-  }
-
-  checkForUpdate();
-  setInterval(checkForUpdate, 60000);
-})();
-</script>
-
 </body>
-  </html>
+                                                                                            </html>
