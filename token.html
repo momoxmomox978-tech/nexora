@@ -255,7 +255,8 @@
                 resultDiv.innerHTML = '✅ تم التحقق بنجاح! <br> سيتم توجيهك إلى الموقع الآن...';
                 resultDiv.style.display = 'block';
 
-                // حفظ حالة التحقق وتاريخ الانتهاء في المتصفح
+                // حفظ التوكن وحالة التحقق وتاريخ الانتهاء في المتصفح
+                localStorage.setItem('nexora_token', token);
                 localStorage.setItem('nexora_auth', 'yes');
                 const expiresAt = data.expiresAt;
                 localStorage.removeItem('nexora_expires');
