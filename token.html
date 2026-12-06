@@ -255,10 +255,17 @@
                 resultDiv.innerHTML = '✅ تم التحقق بنجاح! <br> سيتم توجيهك إلى الموقع الآن...';
                 resultDiv.style.display = 'block';
 
-                // حفظ حالة التحقق في المتصفح
+                // حفظ حالة التحقق وتاريخ الانتهاء في المتصفح
                 localStorage.setItem('nexora_auth', 'yes');
+                const expiresAt = data.expiresAt;
+                localStorage.setItem(
+                    'nexora_expires',
+                    expiresAt !== undefined && expiresAt !== null && expiresAt !== ''
+                        ? String(expiresAt)
+                        : 'never'
+                );
 
-                // توجيه المستخدم إلى الموقع الرئيسي
+                // توجيه المستخدم إلى الموقع الرئيسي؛ localStorage متاح أيضاً من index.html
                 setTimeout(() => {
                     window.location.href = 'index.html';
                 }, 2000);
