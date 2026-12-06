@@ -258,6 +258,7 @@
                 // حفظ حالة التحقق وتاريخ الانتهاء في المتصفح
                 localStorage.setItem('nexora_auth', 'yes');
                 const expiresAt = data.expiresAt;
+                localStorage.removeItem('nexora_expires');
                 localStorage.setItem(
                     'nexora_expires',
                     expiresAt !== undefined && expiresAt !== null && expiresAt !== ''
