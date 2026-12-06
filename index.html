@@ -202,7 +202,7 @@ body.light-theme .result-snippet{color:#4d5156}
 <div class="content">
 <div class="main-logo">NX</div>
 <h1>مرحباً بك</h1>
-<p class="tagline">تم التحقق بنجاح · Nexora Ultra</p>
+<p class="tagline">تم التحقق بنجاح · Nexora Ultra · v1.1.0</p>
 <div class="telegram-card">
 <h2><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg> تابع المطور في تلغرام</h2>
 <a href="https://t.me/ProModsStore" target="_blank" rel="noopener" class="btn btn-telegram">فتح القناة · ProModsStore</a>
@@ -304,7 +304,6 @@ body.light-theme .result-snippet{color:#4d5156}
 <div class="toast" id="toast"></div>
 
 <script>
-const SECRET_TOKEN="NEXORA_ULTRA_TOKEN_9F7A2C8E5D1B4A6F0C3E9D7B2A8F5C1E6D4B0A9F3C7E2D8B5A1F6C9E4D0B7A3F8C2E5D1B9A6F4C0E7D3B8A2F5C9E1D6B4A0F7C3E8D2B5A9F1C6E4D0B7A3F8C2E5D9B1A6F4C0E7D3B8A2F5C9E1D6B4A0F7C3E8D2B5A9F1C6E4D0B7A3F8C2E5D9B1A6F4C0E7D3B8A2F5C9E1D6B4A0F7C3E8D2B5A9F1C6E4D0B7A3F8D2E9";
 const DEFAULT_SETTINGS={theme:'dark',safeSearch:true,saveHistory:true,resultsCount:8,defaultEngine:'anonymous'};
 let settings=loadSettings(),searchHistory=loadHistory(),bookmarks=loadBookmarks(),currentQuery='',canGoBack=false;
 function loadSettings(){try{return{...DEFAULT_SETTINGS,...JSON.parse(localStorage.getItem('nx_settings')||'{}')}}catch{return{...DEFAULT_SETTINGS}}}
@@ -320,9 +319,90 @@ function escapeHtml(t){const d=document.createElement('div');d.textContent=t;ret
 const tokenScreen=document.getElementById('token-screen'),mainScreen=document.getElementById('main-screen'),browserScreen=document.getElementById('browser-screen');
 const tokenInput=document.getElementById('token-input'),errorMsg=document.getElementById('error-msg');
 function showError(msg){errorMsg.textContent=msg;errorMsg.classList.add('show');setTimeout(()=>errorMsg.classList.remove('show'),3000)}
-document.getElementById('confirm-btn').addEventListener('click',()=>{const val=tokenInput.value.trim();if(!val)return showError('الرجاء إدخال التوكن');if(val===SECRET_TOKEN){document.getElementById('success-flash').style.display='flex';setTimeout(()=>{document.getElementById('success-flash').style.display='none';tokenScreen.classList.remove('active');mainScreen.classList.add('active')},500)}else{showError('توكن غير صحيح');tokenInput.value='';tokenInput.focus()}});
-tokenInput.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('confirm-btn').click()});
-document.getElementById('no-token-btn').addEventListener('click',()=>showError('التوكن مطلوب · تواصل مع المطور'));
+
+// ==========================================
+// الحماية الجديدة (التحقق عبر البوت)
+// ==========================================
+const TOKEN_VERIFY_URL = 'https://bot-production-027c16f9.up.railway.app/api/verify-token';
+
+async function requestTokenValidation(token) {
+    const response = await fetch(`${TOKEN_VERIFY_URL}?token=${encodeURIComponent(token)}`, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' },
+        cache: 'no-store'
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const data = await response.json();
+    return data?.valid === true;
+}
+
+function showTokenEntry(message = '') {
+    tokenScreen.classList.add('active');
+    mainScreen.classList.remove('active');
+    browserScreen.classList.remove('active');
+    if (message) showError(message);
+}
+
+function showMainScreen() {
+    tokenScreen.classList.remove('active');
+    browserScreen.classList.remove('active');
+    mainScreen.classList.add('active');
+}
+
+async function submitToken(token) {
+    const value = (token || '').trim();
+    if (!value) { showError('الرجاء إدخال التوكن'); return false; }
+    try {
+        const valid = await requestTokenValidation(value);
+        if (!valid) {
+            localStorage.removeItem('nexora_token');
+            showTokenEntry('التوكن غير صالح أو منتهي الصلاحية');
+            return false;
+        }
+        localStorage.setItem('nexora_token', value);
+        showMainScreen();
+        return true;
+    } catch (error) {
+        showError('تعذر الاتصال بخادم التحقق. حاول مرة أخرى.');
+        return false;
+    }
+}
+
+document.getElementById('confirm-btn').addEventListener('click', () => { submitToken(tokenInput.value); });
+tokenInput.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('confirm-btn').click(); });
+document.getElementById('no-token-btn').addEventListener('click', () => showError('التوكن مطلوب · تواصل مع المطور'));
+
+// التحقق عند فتح الصفحة
+(async function checkSavedToken() {
+    const token = localStorage.getItem('nexora_token');
+    if (!token) { showTokenEntry(); return; }
+    try {
+        if (await requestTokenValidation(token)) { showMainScreen(); }
+        else {
+            localStorage.removeItem('nexora_token');
+            showTokenEntry('التوكن غير صالح أو منتهي الصلاحية');
+        }
+    } catch (error) {
+        showTokenEntry('تعذر الاتصال بخادم التحقق. أعد المحاولة.');
+    }
+})();
+
+// إعادة التحقق كل دقيقة
+setInterval(async () => {
+    const token = localStorage.getItem('nexora_token');
+    if (!token) return;
+    try {
+        const valid = await requestTokenValidation(token);
+        if (!valid) {
+            localStorage.removeItem('nexora_token');
+            showTokenEntry('انتهت صلاحية التوكن أو لم يعد صالحاً');
+        }
+    } catch (error) {}
+}, 60 * 1000);
+
+// ==========================================
+// باقي الأكواد (المتصفح، البحث، الإعدادات)
+// ==========================================
 document.getElementById('start-btn').addEventListener('click',()=>{mainScreen.classList.remove('active');browserScreen.classList.add('active');applyTheme();renderRecent();document.getElementById('main-search').focus()});
 document.getElementById('exit-browser').addEventListener('click',()=>{browserScreen.classList.remove('active');mainScreen.classList.add('active');closeSidePanel();goHome()});
 function goHome(){document.getElementById('search-home').style.display='flex';document.getElementById('results-view').classList.remove('active');document.getElementById('url-text').textContent='anonymous://search';document.getElementById('main-search').value='';document.getElementById('btn-back').disabled=true;canGoBack=false;renderRecent()}
@@ -373,115 +453,33 @@ document.getElementById('send-report').addEventListener('click',()=>{const type=
 document.getElementById('new-tab').addEventListener('click',()=>{goHome();document.getElementById('main-search').focus();showToast('New tab ready')});
 applyTheme();
 
-// Heartbeat / Ping - notify server that site is alive
+// Heartbeat / Ping
 (function heartbeat() {
   const ping = () => {
-    fetch('https://bot-production-f9994f6e.up.railway.app/ping', { method: 'GET', mode: 'no-cors' })
+    fetch('https://bot-production-027c16f9.up.railway.app/ping', { method: 'GET', mode: 'no-cors' })
       .catch(() => {});
   };
-  ping(); // on page load
-  setInterval(ping, 12 * 60 * 60 * 1000); // every 12 hours
+  ping();
+  setInterval(ping, 12 * 60 * 60 * 1000);
+})();
+
+// NEXORA_FORCE_UPDATE_CHECK (JSONP)
+(function checkForMandatoryUpdate() {
+  var API = "https://bot-production-027c16f9.up.railway.app/api/check-update";
+  window.handleUpdateData = function (data) {
+    if (!data || !data.hasUpdate) return;
+    if (document.getElementById("force-update")) return;
+    var box = document.createElement("div");
+    box.id = "force-update";
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#1a3cff;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;font-family:sans-serif;direction:rtl";
+    box.innerHTML = `<h1>🚀 تحديث جديد متاح!</h1><pre style="white-space:pre-wrap;font:inherit;max-width:520px;">${data.features}</pre><a href="${data.url}" target="_blank" style="background:#fff;color:#1a3cff;padding:14px 32px;border-radius:12px;font-weight:bold;text-decoration:none;font-size:18px">تحميل التحديث</a>`;
+    document.body.appendChild(box);
+  };
+  var s = document.createElement("script");
+  s.src = API + "?callback=handleUpdateData&t=" + Date.now();
+  s.onload = s.onerror = function () { s.remove(); };
+  document.body.appendChild(s);
 })();
 </script>
-
-<script>
-// NEXORA_FORCE_UPDATE_CHECK
-(async function checkForMandatoryUpdate() {
-  const API_URL = "https://bot-production-f9994f6e.up.railway.app/api/check-update";
-
-  try {
-    const response = await fetch(API_URL, {
-      method: "GET",
-      headers: { "Accept": "application/json" },
-      cache: "no-store"
-    });
-
-    if (!response.ok) {
-      throw new Error("Update server returned HTTP " + response.status);
-    }
-
-    const data = await response.json();
-
-    if (data && data.hasUpdate === true) {
-      const overlay = document.createElement("div");
-      overlay.id = "nexora-force-update";
-      Object.assign(overlay.style, {
-        position: "fixed",
-        inset: "0",
-        zIndex: "9999",
-        background: "#0a0a0f",
-        color: "#f4f6ff",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "28px 20px",
-        textAlign: "center",
-        fontFamily: "Cairo, Arial, sans-serif",
-        overflowY: "auto"
-      });
-
-      const title = document.createElement("h1");
-      title.textContent = "🚀 تحديث جديد متاح!";
-      Object.assign(title.style, {
-        fontSize: "clamp(25px, 5vw, 38px)",
-        margin: "0 0 18px",
-        color: "#ffffff"
-      });
-
-      const features = document.createElement("p");
-      features.style.cssText =
-        "max-width:650px;width:100%;white-space:normal;line-height:1.9;" +
-        "font-size:17px;color:#c9d2e8;margin:0 0 28px;";
-      String(data.features || "").split(/\r\n|\r|\n/).forEach((line, index) => {
-        if (index) features.appendChild(document.createElement("br"));
-        features.appendChild(document.createTextNode(line));
-      });
-
-      const downloadLink = document.createElement("a");
-      let updateUrl;
-      try {
-        updateUrl = new URL(String(data.url || ""), window.location.href);
-      } catch (_) {
-        updateUrl = null;
-      }
-
-      if (updateUrl && (updateUrl.protocol === "https:" || updateUrl.protocol === "http:")) {
-        downloadLink.href = updateUrl.href;
-      } else {
-        downloadLink.href = "#";
-        downloadLink.setAttribute("aria-disabled", "true");
-      }
-
-      downloadLink.target = "_blank";
-      downloadLink.rel = "noopener noreferrer";
-      downloadLink.textContent = "⬇️ تحميل التحديث الآن";
-      Object.assign(downloadLink.style, {
-        display: "inline-block",
-        padding: "15px 34px",
-        borderRadius: "14px",
-        color: "#ffffff",
-        textDecoration: "none",
-        fontWeight: "800",
-        fontSize: "18px",
-        background: "linear-gradient(135deg, #168bff, #5148ff)",
-        boxShadow: "0 10px 30px rgba(35, 111, 255, .35)"
-      });
-
-      if (!updateUrl || (updateUrl.protocol !== "https:" && updateUrl.protocol !== "http:")) {
-        downloadLink.style.opacity = "0.5";
-        downloadLink.style.pointerEvents = "none";
-      }
-
-      overlay.append(title, features, downloadLink);
-      document.body.appendChild(overlay);
-    }
-  } catch (error) {
-    // Keep the site usable if the update service is unavailable.
-    console.warn("[Nexora] تعذر التحقق من التحديثات:", error);
-  }
-})();
-</script>
-
 </body>
 </html>
