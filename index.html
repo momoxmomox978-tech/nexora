@@ -1,353 +1,175 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
-<title>Nexora Ultra · Anonymous</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Nexora Ultra · بوابة التحقق</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0a0a0f;--card:#12121a;--card2:#1a1a25;--border:#2a2a3a;--primary:#7c5cff;--accent:#00e5c7;--text:#f0f0f5;--muted:#9a9ab0;--danger:#ff4d6a;--shadow:0 20px 60px rgba(0,0,0,.5);--bbg:#202124;--bbar:#303134;--bborder:#3c4043;--btext:#e8eaed;--bmuted:#9aa0a6;--link:#8ab4f8}
-body.light-theme{--bg:#f0f2f5;--card:#fff;--card2:#f5f6f8;--border:#e0e3e8;--text:#1a1a2e;--muted:#6b7280;--shadow:0 20px 60px rgba(0,0,0,.1);--bbg:#fff;--bbar:#f1f3f4;--bborder:#dadce0;--btext:#202124;--bmuted:#5f6368;--link:#1a0dab}
+:root{--bg:#0a0a0f;--card:#12121a;--border:#2a2a3a;--primary:#7c5cff;--accent:#00e5c7;--text:#f0f0f5;--muted:#9a9ab0;--danger:#ff4d6a}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Cairo,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
-.bg-glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 80% 50% at 20% -10%,rgba(124,92,255,.22),transparent),radial-gradient(ellipse 60% 40% at 80% 110%,rgba(0,229,199,.12),transparent)}
-.particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.particle{position:absolute;width:3px;height:3px;background:rgba(124,92,255,.35);border-radius:50%;animation:float 15s infinite linear}
-@keyframes float{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-10vh) scale(1);opacity:0}}
-.screen{display:none;position:relative;z-index:1;min-height:100vh;padding:24px}
-.screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
-#token-screen .card,.telegram-card{background:var(--card);border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow)}
-#token-screen .card{padding:40px 32px;width:100%;max-width:420px;text-align:center;animation:slideUp .5s ease}
-@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
-.logo,.main-logo{background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;margin:0 auto 20px;box-shadow:0 10px 30px rgba(124,92,255,.35)}
-.logo{width:72px;height:72px;border-radius:20px;font-size:28px}
-.main-logo{width:90px;height:90px;border-radius:28px;font-size:36px;margin-bottom:24px}
-.card h1{font-size:1.6rem;font-weight:800;margin-bottom:6px;background:linear-gradient(90deg,var(--text),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.card .subtitle,#main-screen .tagline{color:var(--muted);font-size:.95rem;margin-bottom:28px}
-#main-screen .tagline{margin-bottom:32px;font-size:1.05rem}
-#main-screen h1{font-size:2rem;font-weight:800;margin-bottom:8px}
-#main-screen{text-align:center}
-#main-screen .content{max-width:480px;width:100%;animation:slideUp .5s ease}
-.input-group{margin-bottom:16px}
-.input-group input{width:100%;padding:16px 18px;background:var(--card2);border:1px solid var(--border);border-radius:14px;color:var(--text);font-family:Cairo,sans-serif;font-size:.95rem;outline:none;text-align:center;transition:border .2s,box-shadow .2s}
-.input-group input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(124,92,255,.2)}
-.input-group input::placeholder{color:var(--muted)}
-.btn{width:100%;padding:15px;border:none;border-radius:14px;font-family:Cairo,sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn-primary{background:linear-gradient(135deg,var(--primary),#5a3fd9);color:#fff;box-shadow:0 8px 24px rgba(124,92,255,.35)}
-.btn-primary:hover{transform:translateY(-2px)}
-.btn-secondary{background:transparent;color:var(--muted);border:1px solid var(--border);margin-top:12px}
-.btn-secondary:hover{background:var(--card2);color:var(--text)}
-.btn-start{background:linear-gradient(135deg,var(--accent),#00b8a0);color:#0a0a0f;font-size:1.15rem;padding:18px;box-shadow:0 8px 28px rgba(0,229,199,.3);margin-top:8px}
-.btn-start:hover{transform:translateY(-2px)}
-.telegram-card{padding:28px 24px;margin-bottom:16px}
-.telegram-card h2{font-size:1.15rem;margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:10px}
-.telegram-card h2 svg{width:28px;height:28px;fill:#2AABEE}
-.btn-telegram{background:linear-gradient(135deg,#2AABEE,#229ED9);color:#fff;box-shadow:0 8px 24px rgba(42,171,238,.35);text-decoration:none}
-.help-btn-main,.settings-btn-main{margin-top:12px;background:transparent;border:1px solid var(--border);color:var(--muted);font-size:.9rem;padding:12px}
-.help-btn-main:hover,.settings-btn-main:hover{border-color:var(--primary);color:var(--text)}
-.main-actions{display:flex;gap:10px;margin-top:12px}
-.main-actions .btn{flex:1;margin-top:0}
-.error-msg{color:var(--danger);font-size:.85rem;margin-top:12px;min-height:20px;opacity:0;transition:opacity .3s}
-.error-msg.show{opacity:1}
-.success-flash{position:fixed;inset:0;background:rgba(0,200,83,.12);z-index:100;display:none;align-items:center;justify-content:center;animation:flash .7s ease}
-@keyframes flash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px)}
-.modal-overlay.active{display:flex}
-.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;width:100%;max-width:440px;padding:26px 22px;animation:slideUp .3s ease;max-height:90vh;overflow-y:auto}
-.modal h3{font-size:1.2rem;margin-bottom:6px;display:flex;align-items:center;gap:10px}
-.modal>p{color:var(--muted);font-size:.88rem;margin-bottom:18px;line-height:1.6}
-.modal label{display:block;font-size:.84rem;color:var(--muted);margin-bottom:6px;text-align:right}
-.modal select,.modal textarea,.modal input[type=text]{width:100%;padding:12px 14px;background:var(--card2);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:Cairo,sans-serif;font-size:.95rem;outline:none;margin-bottom:14px}
-.modal textarea{min-height:100px;resize:vertical}
-.modal-actions{display:flex;gap:10px;margin-top:6px}
-.modal-actions .btn{flex:1}
-.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
-.setting-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
-.setting-row:last-child{border-bottom:none}
-.setting-info{text-align:right}
-.setting-info strong{display:block;font-size:.95rem;margin-bottom:2px}
-.setting-info span{font-size:.8rem;color:var(--muted)}
-.toggle{width:48px;height:26px;background:var(--border);border-radius:20px;position:relative;cursor:pointer;transition:background .25s;flex-shrink:0}
-.toggle.on{background:var(--primary)}
-.toggle::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .25s}
-.toggle.on::after{transform:translateX(22px)}
-.setting-select{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:10px;font-family:Cairo,sans-serif;font-size:.9rem;outline:none}
-#browser-screen{padding:0;height:100vh;height:100dvh;display:none;flex-direction:column;background:var(--bbg);font-family:Inter,system-ui,sans-serif;direction:ltr;position:relative;overflow:hidden}
-#browser-screen.active{display:flex}
-.browser-topbar{background:var(--bbar);border-bottom:1px solid var(--bborder);padding:7px 10px;display:flex;align-items:center;gap:8px;flex-shrink:0;z-index:20}
-.traffic-lights{display:flex;gap:6px;flex-shrink:0}
-.browser-dot{width:11px;height:11px;border-radius:50%}
-.dot-red{background:#ff5f57}.dot-yellow{background:#febc2e}.dot-green{background:#28c840}
-.nav-btns{display:flex;gap:1px;flex-shrink:0}
-.browser-btn{background:transparent;border:none;color:var(--bmuted);cursor:pointer;padding:6px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
-.browser-btn:hover{background:var(--bborder);color:var(--btext)}
-.browser-btn:disabled{opacity:.35;pointer-events:none}
-.browser-btn svg{width:17px;height:17px;fill:currentColor}
-.url-bar{flex:1;background:var(--bbg);border:1px solid var(--bborder);border-radius:18px;padding:7px 12px;color:var(--btext);font-size:12.5px;display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden}
-.url-bar svg{width:13px;height:13px;fill:var(--bmuted);flex-shrink:0}
-.url-bar span{color:var(--bmuted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.topbar-actions{display:flex;gap:4px;flex-shrink:0;align-items:center}
-.exit-btn{background:rgba(255,95,87,.12);border:1px solid rgba(255,95,87,.28);color:#ff8a84;font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:8px;cursor:pointer;font-family:Inter,sans-serif;white-space:nowrap}
-.exit-btn:hover{background:rgba(255,95,87,.25)}
-.tabs-bar{background:var(--bbar);border-bottom:1px solid var(--bborder);display:flex;align-items:center;padding:0 8px;height:34px;flex-shrink:0;overflow-x:auto;gap:2px}
-.tab{display:flex;align-items:center;gap:6px;background:transparent;border:none;color:var(--bmuted);font-size:12px;padding:6px 12px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap;max-width:160px;font-family:Inter,sans-serif}
-.tab.active{background:var(--bbg);color:var(--btext)}
-.tab .tab-close{width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;opacity:.6}
-.new-tab-btn{background:transparent;border:none;color:var(--bmuted);font-size:16px;padding:4px 8px;cursor:pointer;border-radius:6px}
-.new-tab-btn:hover{background:var(--bborder);color:var(--btext)}
-.search-page{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bbg);padding:16px 14px 30px;overflow-y:auto}
-.search-logo{margin-bottom:24px;text-align:center}
-.search-logo h1{font-size:3.4rem;font-weight:500;letter-spacing:-1.5px;background:linear-gradient(90deg,#8ab4f8,#c58af9,#f28b82,#fdd663,#81c995);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:5px}
-body.light-theme .search-logo h1{background:linear-gradient(90deg,#4285f4,#9b59b6,#e74c3c,#f39c12,#27ae60);-webkit-background-clip:text}
-.search-logo p{color:var(--bmuted);font-size:12px;letter-spacing:1.4px;text-transform:uppercase}
-.search-box-wrap{width:100%;max-width:560px;position:relative}
-.search-box{width:100%;background:var(--bbar);border:1px solid var(--bbar);border-radius:24px;padding:13px 48px 13px 46px;color:var(--btext);font-size:15.5px;outline:none;font-family:Inter,sans-serif;transition:box-shadow .2s}
-.search-box:hover,.search-box:focus{box-shadow:0 1px 6px rgba(0,0,0,.2),0 0 0 1px var(--bborder)}
-.search-box:focus{box-shadow:0 1px 6px rgba(0,0,0,.2),0 0 0 1px var(--link)}
-.search-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:var(--bmuted);pointer-events:none}
-.clear-btn{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--bmuted);cursor:pointer;display:none;padding:4px;font-size:14px}
-.clear-btn.show{display:block}
-.suggestions{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--bbar);border:1px solid var(--bborder);border-radius:14px;overflow:hidden;z-index:50;display:none;box-shadow:0 8px 30px rgba(0,0,0,.3)}
-.suggestions.show{display:block}
-.suggestion-item{padding:11px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;color:var(--btext);font-size:14px;transition:background .12s;border:none;background:none;width:100%;text-align:left;font-family:Inter,sans-serif}
-.suggestion-item:hover,.suggestion-item.active{background:var(--bborder)}
-.suggestion-item svg{width:16px;height:16px;fill:var(--bmuted);flex-shrink:0}
-.suggestion-item .s-type{margin-left:auto;font-size:11px;color:var(--bmuted)}
-.search-buttons{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;justify-content:center}
-.g-btn{background:var(--bbar);border:1px solid var(--bbar);color:var(--btext);font-size:13.5px;padding:10px 16px;border-radius:6px;cursor:pointer;font-family:Inter,sans-serif}
-.g-btn:hover{border-color:var(--bborder);background:var(--bborder)}
-.quick-links{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap;justify-content:center}
-.quick-link{background:var(--bbar);border:1px solid var(--bborder);color:var(--bmuted);font-size:12px;padding:6px 13px;border-radius:18px;cursor:pointer;font-family:Inter,sans-serif}
-.quick-link:hover{background:var(--bborder);color:var(--btext)}
-.search-footer{margin-top:28px;color:var(--bmuted);font-size:12.5px;text-align:center;line-height:1.7}
-.no-ads-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(129,201,149,.12);color:#81c995;font-size:11.5px;padding:4px 11px;border-radius:18px;margin-bottom:6px}
-.recent-section{width:100%;max-width:560px;margin-top:24px}
-.recent-section h4{color:var(--bmuted);font-size:12px;font-weight:500;margin-bottom:10px;text-align:left}
-.recent-list{display:flex;flex-direction:column;gap:2px}
-.recent-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;cursor:pointer;color:var(--btext);font-size:13.5px;background:none;border:none;width:100%;font-family:Inter,sans-serif;text-align:left}
-.recent-item:hover{background:var(--bbar)}
-.recent-item svg{width:15px;height:15px;fill:var(--bmuted);flex-shrink:0}
-.recent-item .r-remove{margin-left:auto;opacity:0;font-size:12px;color:var(--bmuted);padding:2px 6px;border-radius:4px}
-.recent-item:hover .r-remove{opacity:1}
-.results-view{display:none;flex:1;flex-direction:column;background:var(--bbg);overflow:hidden}
-.results-view.active{display:flex}
-.results-header{padding:10px 14px;border-bottom:1px solid var(--bborder);display:flex;align-items:center;gap:12px;flex-shrink:0;background:var(--bbg)}
-.results-logo{font-size:1.2rem;font-weight:500;background:linear-gradient(90deg,#8ab4f8,#c58af9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer;white-space:nowrap;flex-shrink:0}
-.results-search{flex:1;position:relative;min-width:0}
-.results-search input{width:100%;background:var(--bbar);border:1px solid var(--bbar);border-radius:22px;padding:10px 40px 10px 40px;color:var(--btext);font-size:14.5px;outline:none;font-family:Inter,sans-serif}
-.results-search input:focus{box-shadow:0 0 0 1px var(--link)}
-.results-search .search-icon{left:13px}
-.results-tools{display:flex;gap:4px;flex-shrink:0}
-.results-content{flex:1;overflow-y:auto;padding:16px 14px 60px;max-width:720px;width:100%;margin:0 auto}
-.results-stats{color:var(--bmuted);font-size:12.5px;margin-bottom:6px}
-.results-filters{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
-.filter-chip{background:var(--bbar);border:1px solid var(--bborder);color:var(--bmuted);font-size:12px;padding:5px 12px;border-radius:16px;cursor:pointer;font-family:Inter,sans-serif}
-.filter-chip.active,.filter-chip:hover{background:rgba(138,180,248,.15);color:var(--link);border-color:rgba(138,180,248,.3)}
-.result-item{margin-bottom:24px;animation:fadeIn .28s ease both}
-@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-.result-url{font-size:12px;color:var(--bmuted);margin-bottom:2px;display:flex;align-items:center;gap:6px}
-.result-url .favicon{width:16px;height:16px;border-radius:50%;background:var(--bborder);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--bmuted);flex-shrink:0}
-.result-title{font-size:17.5px;color:var(--link);text-decoration:none;line-height:1.35;margin-bottom:3px;display:block;font-weight:400}
-.result-title:hover{text-decoration:underline}
-.result-snippet{font-size:13.5px;color:var(--bmuted);line-height:1.55}
-body.light-theme .result-snippet{color:#4d5156}
-.result-actions{display:flex;gap:8px;margin-top:6px}
-.result-action{background:none;border:none;color:var(--bmuted);font-size:11.5px;cursor:pointer;padding:2px 6px;border-radius:4px;font-family:Inter,sans-serif}
-.result-action:hover{background:var(--bbar);color:var(--btext)}
-.engine-links{margin-top:24px;padding-top:16px;border-top:1px solid var(--bborder);color:var(--bmuted);font-size:12.5px}
-.engine-links strong{color:var(--btext);display:block;margin-bottom:8px}
-.engine-links a{color:var(--link);text-decoration:none;margin-right:14px;display:inline-block;margin-bottom:5px}
-.loading-results{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 20px;color:var(--bmuted);gap:14px}
-.spinner{width:32px;height:32px;border:3px solid var(--bborder);border-top-color:var(--link);border-radius:50%;animation:spin .75s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.side-panel{position:absolute;top:0;right:-320px;width:300px;height:100%;background:var(--bbar);border-left:1px solid var(--bborder);z-index:40;transition:right .28s ease;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.25)}
-.side-panel.open{right:0}
-.side-panel-header{padding:14px 16px;border-bottom:1px solid var(--bborder);display:flex;align-items:center;justify-content:space-between}
-.side-panel-header h4{font-size:14px;color:var(--btext);font-weight:600}
-.side-panel-close{background:none;border:none;color:var(--bmuted);font-size:18px;cursor:pointer;padding:4px}
-.side-panel-body{flex:1;overflow-y:auto;padding:10px}
-.side-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--btext);font-size:13px;background:none;border:none;width:100%;font-family:Inter,sans-serif;text-align:left}
-.side-item:hover{background:var(--bborder)}
-.side-item svg{width:16px;height:16px;fill:var(--bmuted);flex-shrink:0}
-.side-empty{text-align:center;color:var(--bmuted);font-size:13px;padding:30px 16px}
-.float-btns{position:absolute;bottom:18px;right:14px;z-index:30;display:flex;flex-direction:column;gap:8px}
-.float-btn{width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 4px 16px rgba(0,0,0,.3);transition:transform .2s;color:#fff}
-.float-btn:hover{transform:scale(1.08)}
-.float-help{background:linear-gradient(135deg,var(--primary),#5a3fd9)}
-.float-settings{background:linear-gradient(135deg,#555,#333)}
-.float-history{background:linear-gradient(135deg,#2AABEE,#1a8ac7)}
-.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--bbar);color:var(--btext);padding:12px 20px;border-radius:12px;font-size:13.5px;z-index:300;opacity:0;transition:all .3s ease;box-shadow:0 8px 28px rgba(0,0,0,.35);border:1px solid var(--bborder);font-family:Inter,sans-serif;max-width:90%;text-align:center}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.safe-indicator{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#81c995;margin-left:8px}
-@media(max-width:600px){.search-logo h1{font-size:2.5rem}.browser-topbar{padding:6px;gap:5px}.exit-btn{padding:4px 8px;font-size:11px}.tabs-bar{display:none}.result-title{font-size:16px}.float-btns{bottom:14px;right:10px}.float-btn{width:40px;height:40px;font-size:15px}.side-panel{width:280px;right:-290px}}
+body{font-family:Cairo,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.screen{display:none;min-height:100vh;padding:24px}
+.screen.active{display:flex;align-items:center;justify-content:center}
+.card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:40px 30px;width:100%;max-width:420px;text-align:center}
+.logo{width:72px;height:72px;margin:0 auto 20px;border-radius:20px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#fff}
+h1{font-size:1.6rem;margin-bottom:8px}.subtitle{color:var(--muted);margin-bottom:28px}
+.input-group input{width:100%;padding:16px 18px;background:#1a1a25;border:1px solid var(--border);border-radius:14px;color:var(--text);font-family:Cairo,sans-serif;text-align:center;outline:none}
+.btn{width:100%;padding:15px;border:none;border-radius:14px;font-family:Cairo,sans-serif;font-size:1rem;font-weight:700;cursor:pointer;margin-top:12px}
+.btn-primary{background:linear-gradient(135deg,var(--primary),#5a3fd9);color:#fff}.btn-secondary{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.error-msg{color:var(--danger);min-height:20px;margin-top:12px}.telegram-card{border:1px solid var(--border);border-radius:20px;padding:22px;margin:20px 0}
+.btn-telegram{display:block;text-decoration:none;background:#229ED9;color:#fff;text-align:center}
 </style>
 </head>
 <body>
-<div class="bg-glow"></div>
-<div class="particles" id="particles"></div>
 
 <div id="token-screen" class="screen active">
-<div class="card">
-<div class="logo">NX</div>
-<h1>Nexora Ultra</h1>
-<p class="subtitle">أدخل التوكن للمتابعة</p>
-<div class="input-group"><input type="password" id="token-input" placeholder="ضع التوكن هنا..." autocomplete="off" spellcheck="false"/></div>
-<button class="btn btn-primary" id="confirm-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg> تأكيد</button>
-<button class="btn btn-secondary" id="no-token-btn">لا أملك توكن</button>
-<div class="error-msg" id="error-msg"></div>
-</div>
+  <div class="card">
+    <div class="logo">NX</div>
+    <h1>Nexora Ultra</h1>
+    <p class="subtitle">أدخل التوكن للمتابعة</p>
+    <div class="input-group"><input type="password" id="token-input" placeholder="ضع التوكن هنا..." autocomplete="off"></div>
+    <button class="btn btn-primary" id="confirm-btn">تأكيد</button>
+    <button class="btn btn-secondary" id="no-token-btn">لا أملك توكن</button>
+    <div class="error-msg" id="error-msg"></div>
+  </div>
 </div>
 
 <div id="main-screen" class="screen">
-<div class="content">
-<div class="main-logo">NX</div>
-<h1>مرحباً بك</h1>
-<p class="tagline">تم التحقق بنجاح · Nexora Ultra</p>
-<div class="telegram-card">
-<h2><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg> تابع المطور في تلغرام</h2>
-<a href="https://t.me/ProModsStore" target="_blank" rel="noopener" class="btn btn-telegram">فتح القناة · ProModsStore</a>
+  <div class="card">
+    <div class="logo">NX</div>
+    <h1>مرحباً بك</h1>
+    <p class="subtitle">تم التحقق بنجاح · Nexora Ultra</p>
+    <div class="telegram-card"><a class="btn btn-telegram" href="https://t.me/ProModsStore" target="_blank" rel="noopener">فتح قناة ProModsStore</a></div>
+  </div>
 </div>
-<button class="btn btn-start" id="start-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg> ابدأ المتصفح</button>
-<div class="main-actions">
-<button class="btn help-btn-main" id="help-main-btn">🆘 مساعدة</button>
-<button class="btn settings-btn-main" id="settings-main-btn">⚙️ الإعدادات</button>
-</div>
-</div>
-</div>
-
-<div id="browser-screen">
-<div class="browser-topbar">
-<div class="traffic-lights"><div class="browser-dot dot-red"></div><div class="browser-dot dot-yellow"></div><div class="browser-dot dot-green"></div></div>
-<div class="nav-btns">
-<button class="browser-btn" id="btn-back" disabled title="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
-<button class="browser-btn" id="btn-forward" disabled title="Forward"><svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
-<button class="browser-btn" id="btn-refresh" title="Refresh"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
-<button class="browser-btn" id="btn-home" title="Home"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
-</div>
-<div class="url-bar"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg><span id="url-text">anonymous://search</span></div>
-<div class="topbar-actions">
-<button class="browser-btn" id="btn-bookmarks" title="Bookmarks"><svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg></button>
-<button class="exit-btn" id="exit-browser">Exit</button>
-</div>
-</div>
-<div class="tabs-bar"><button class="tab active"><span>New Search</span><span class="tab-close">×</span></button><button class="new-tab-btn" id="new-tab">+</button></div>
-
-<div class="search-page" id="search-home">
-<div class="search-logo"><h1>Anonymous</h1><p>Private · Ad-Free · Powerful</p></div>
-<div class="search-box-wrap">
-<svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-<input type="text" class="search-box" id="main-search" placeholder="Search the web privately..." autocomplete="off"/>
-<button class="clear-btn" id="clear-search">✕</button>
-<div class="suggestions" id="suggestions"></div>
-</div>
-<div class="search-buttons"><button class="g-btn" id="btn-search">Anonymous Search</button><button class="g-btn" id="btn-lucky">I'm Feeling Lucky</button></div>
-<div class="quick-links" id="quick-links">
-<button class="quick-link" data-q="Free Fire">Free Fire</button>
-<button class="quick-link" data-q="PUBG Mobile">PUBG</button>
-<button class="quick-link" data-q="Minecraft">Minecraft</button>
-<button class="quick-link" data-q="Android mods">Mods</button>
-<button class="quick-link" data-q="Telegram channels">Telegram</button>
-<button class="quick-link" data-q="GTA San Andreas">GTA SA</button>
-</div>
-<div class="recent-section" id="recent-section" style="display:none"><h4>Recent searches</h4><div class="recent-list" id="recent-list"></div></div>
-<div class="search-footer"><div class="no-ads-badge">✓ Zero Ads · Zero Tracking</div><br>Powered by clean privacy indexes</div>
-</div>
-
-<div class="results-view" id="results-view">
-<div class="results-header">
-<div class="results-logo" id="logo-home">Anonymous</div>
-<div class="results-search"><svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input type="text" id="results-search-input" autocomplete="off"/></div>
-<div class="results-tools"><button class="browser-btn" id="btn-bookmark-page" title="Bookmark"><svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg></button></div>
-</div>
-<div class="results-content" id="results-content"></div>
-</div>
-
-<div class="side-panel" id="side-panel">
-<div class="side-panel-header"><h4 id="side-panel-title">History</h4><button class="side-panel-close" id="side-panel-close">×</button></div>
-<div class="side-panel-body" id="side-panel-body"></div>
-</div>
-<div class="float-btns">
-<button class="float-btn float-history" id="float-history" title="History">🕒</button>
-<button class="float-btn float-settings" id="float-settings" title="Settings">⚙️</button>
-<button class="float-btn float-help" id="float-help" title="Help">?</button>
-</div>
-</div>
-
-<div class="modal-overlay" id="help-modal">
-<div class="modal">
-<h3>🆘 مساعدة و بلاغات</h3>
-<p>إذا واجهت مشكلة أو تريد الإبلاغ عن خطأ، أرسل التفاصيل هنا.</p>
-<label>نوع البلاغ</label>
-<select id="report-type"><option value="bug">مشكلة تقنية / خطأ</option><option value="token">مشكلة في التوكن</option><option value="search">مشكلة في البحث</option><option value="suggestion">اقتراح تطوير</option><option value="other">أخرى</option></select>
-<label>وصف المشكلة</label>
-<textarea id="report-text" placeholder="اكتب التفاصيل هنا..."></textarea>
-<div class="modal-actions"><button class="btn btn-primary" id="send-report">إرسال البلاغ</button><button class="btn btn-ghost" id="close-help">إغلاق</button></div>
-<div style="margin-top:16px;text-align:center"><a href="https://t.me/ProModsStore" target="_blank" rel="noopener" style="color:#2AABEE;font-size:.88rem;text-decoration:none">تواصل مباشرة مع المطور ←</a></div>
-</div>
-</div>
-
-<div class="modal-overlay" id="settings-modal">
-<div class="modal">
-<h3>⚙️ الإعدادات</h3>
-<p>خصص تجربتك داخل Nexora Ultra</p>
-<div class="setting-row"><div class="setting-info"><strong>الوضع الليلي / النهاري</strong><span>تبديل بين الوضع الداكن والفاتح</span></div><div class="toggle" id="toggle-theme"></div></div>
-<div class="setting-row"><div class="setting-info"><strong>البحث الآمن (Safe Search)</strong><span>تصفية النتائج غير اللائقة</span></div><div class="toggle on" id="toggle-safe"></div></div>
-<div class="setting-row"><div class="setting-info"><strong>حفظ سجل البحث</strong><span>تذكر عمليات البحث السابقة</span></div><div class="toggle on" id="toggle-history"></div></div>
-<div class="setting-row"><div class="setting-info"><strong>عدد النتائج</strong><span>كم نتيجة تظهر في الصفحة</span></div><select class="setting-select" id="results-count"><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option><option value="12">12</option></select></div>
-<div class="setting-row"><div class="setting-info"><strong>محرك البحث الافتراضي</strong><span>المصدر الأساسي للنتائج</span></div><select class="setting-select" id="default-engine"><option value="anonymous" selected>Anonymous</option><option value="duckduckgo">DuckDuckGo</option><option value="brave">Brave</option><option value="startpage">Startpage</option></select></div>
-<div style="margin-top:18px;display:flex;gap:10px"><button class="btn btn-primary" id="save-settings" style="flex:1">حفظ</button><button class="btn btn-ghost" id="clear-data" style="flex:1">مسح البيانات</button></div>
-<button class="btn btn-ghost" id="close-settings" style="margin-top:10px">إغلاق</button>
-</div>
-</div>
-
-<div class="success-flash" id="success-flash"></div>
-<div class="toast" id="toast"></div>
 
 <script>
-const SECRET_TOKEN="NEXORA_ULTRA_TOKEN_9F7A2C8E5D1B4A6F0C3E9D7B2A8F5C1E6D4B0A9F3C7E2D8B5A1F6C9E4D0B7A3F8C2E5D1B9A6F4C0E7D3B8A2F5C9E1D6B4A0F7C3E8D2B5A9F1C6E4D0B7A3F8C2E5D9B1A6F4C0E7D3B8A2F5C9E1D6B4A0F7C3E8D2B5A9F1C6E4D0B7A3F8C2E5D9B1A6F4C0E7D3B8A2F5C9E1D6B4A0F7C3E8D2B5A9F1C6E4D0B7A3F8D2E9";
-const DEFAULT_SETTINGS={theme:'dark',safeSearch:true,saveHistory:true,resultsCount:8,defaultEngine:'anonymous'};
-let settings=loadSettings(),searchHistory=loadHistory(),bookmarks=loadBookmarks(),currentQuery='',canGoBack=false;
-function loadSettings(){try{return{...DEFAULT_SETTINGS,...JSON.parse(localStorage.getItem('nx_settings')||'{}')}}catch{return{...DEFAULT_SETTINGS}}}
-function saveSettings(){localStorage.setItem('nx_settings',JSON.stringify(settings))}
-function loadHistory(){try{return JSON.parse(localStorage.getItem('nx_history')||'[]')}catch{return[]}}
-function saveHistory(){localStorage.setItem('nx_history',JSON.stringify(searchHistory.slice(0,50)))}
-function loadBookmarks(){try{return JSON.parse(localStorage.getItem('nx_bookmarks')||'[]')}catch{return[]}}
-function saveBookmarks(){localStorage.setItem('nx_bookmarks',JSON.stringify(bookmarks))}
-function applyTheme(){document.body.classList.toggle('light-theme',settings.theme==='light');document.getElementById('toggle-theme').classList.toggle('on',settings.theme==='light')}
-(function(){const c=document.getElementById('particles');for(let i=0;i<30;i++){const p=document.createElement('div');p.className='particle';p.style.left=Math.random()*100+'%';p.style.animationDelay=Math.random()*15+'s';p.style.animationDuration=(11+Math.random()*10)+'s';p.style.width=p.style.height=(1+Math.random()*2.5)+'px';c.appendChild(p)}})();
-function showToast(msg,ms=2600){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),ms)}
-function escapeHtml(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML}
-const tokenScreen=document.getElementById('token-screen'),mainScreen=document.getElementById('main-screen'),browserScreen=document.getElementById('browser-screen');
-const tokenInput=document.getElementById('token-input'),errorMsg=document.getElementById('error-msg');
-function showError(msg){errorMsg.textContent=msg;errorMsg.classList.add('show');setTimeout(()=>errorMsg.classList.remove('show'),3000)}
+const VERIFY_URL = 'https://bot-production-027c16f9.up.railway.app/api/verify-token';
+const tokenScreen = document.getElementById('token-screen');
+const mainScreen = document.getElementById('main-screen');
+const tokenInput = document.getElementById('token-input');
+const errorMsg = document.getElementById('error-msg');
+let tokenExpiresAt = null;
+let expirationTimer = null;
 
-// ==========================================
-// نظام فحص الصلاحية (Expiration Check)
-// ==========================================
-(function checkAuth() {
-    const expires = localStorage.getItem('nexora_expires');
-    
-    // إذا لم يكن هناك تاريخ انتهاء (أي أن المستخدم لم يدخل بعد)
-    if (!expires) return;
+function showError(message) {
+    errorMsg.textContent = message;
+}
 
-    // إذا كان التوكن مؤقتاً (ليس "never") ونحن في وقت متأخر عن تاريخ الانتهاء
-    if (expires !== 'never' && Date.now() > parseInt(expires)) {
-        // مسح كل البيانات
-        localStorage.clear();
-        
-        // إخفاء كل شيء وإظهار شاشة انتهاء الصلاحية
-        document.body.innerHTML = `
-            <div style="position:fixed;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;font-family:Cairo,sans-serif;direction:rtl;z-index:99999;">
-                <h1 style="color:#ff4d6a;font-size:2rem;margin-bottom:15px;">⚠️ انتهت الصلاحية</h1>
-                <p style="color:#9a9ab0;font-size:1.1rem;margin-bottom:30px;max-width:400px;">لقد انتهت صلاحية التوكن الخاص بك. يرجى الحصول على توكن جديد للدخول إلى الموقع.</p>
-                <a href="token.html" style="background:#7c5cff;color:#fff;padding:15px 40px;border-radius:12px;text-decoration:none;font-weight:bold;font-size:1.1rem;">الحصول على توكن جديد</a>
-            </div>
-        `;
+function showTokenScreen(message = '') {
+    mainScreen.classList.remove('active');
+    tokenScreen.classList.add('active');
+    showError(message);
+}
+
+function showExpiredScreen() {
+    localStorage.removeItem('nexora_token');
+    localStorage.removeItem('nexora_expires');
+    localStorage.removeItem('nexora_auth');
+    if (expirationTimer) clearInterval(expirationTimer);
+
+    document.body.innerHTML = `
+      <div style="position:fixed;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;font-family:Cairo,sans-serif">
+        <h1 style="color:#ff4d6a;margin-bottom:15px">⚠️ انتهت الصلاحية</h1>
+        <p style="color:#9a9ab0;margin-bottom:30px">انتهت صلاحية التوكن الخاص بك. يرجى الحصول على توكن جديد.</p>
+        <a href="token.html" style="background:#7c5cff;color:#fff;padding:15px 40px;border-radius:12px;text-decoration:none;font-weight:bold">الحصول على توكن جديد</a>
+      </div>`;
+}
+
+function parseExpiresAt(value) {
+    if (value === undefined || value === null || value === '' || value === 'never') return null;
+
+    let timestamp = typeof value === 'number' ? value : Number(value);
+    if (!Number.isFinite(timestamp)) timestamp = Date.parse(value);
+    if (!Number.isFinite(timestamp)) return NaN;
+
+    if (timestamp > 0 && timestamp < 1000000000000) timestamp *= 1000;
+    return timestamp;
+}
+
+async function verifyToken(token) {
+    const cleanToken = String(token || '').trim();
+    if (!cleanToken) {
+        showTokenScreen('يرجى إدخال التوكن أولاً.');
+        return false;
+    }
+
+    try {
+        const response = await fetch(`${VERIFY_URL}?token=${encodeURIComponent(cleanToken)}`, { cache: 'no-store' });
+        if (!response.ok) throw new Error('تعذر الاتصال بخادم التحقق');
+
+        const data = await response.json();
+        if (data.valid !== true) {
+            localStorage.removeItem('nexora_token');
+            localStorage.removeItem('nexora_expires');
+            showTokenScreen('التوكن غير صالح أو منتهي. يرجى الحصول على توكن جديد.');
+            return false;
+        }
+
+        const expiresAt = parseExpiresAt(data.expiresAt);
+        if (Number.isNaN(expiresAt)) {
+            showTokenScreen('تعذر قراءة تاريخ انتهاء التوكن.');
+            return false;
+        }
+
+        if (expiresAt !== null && Date.now() >= expiresAt) {
+            showExpiredScreen();
+            return false;
+        }
+
+        tokenExpiresAt = expiresAt;
+        localStorage.setItem('nexora_token', cleanToken);
+        if (expiresAt === null) {
+            localStorage.setItem('nexora_expires', 'never');
+        } else {
+            localStorage.setItem('nexora_expires', String(expiresAt));
+        }
+
+        tokenScreen.classList.remove('active');
+        mainScreen.classList.add('active');
+        showError('');
+        return true;
+    } catch (error) {
+        showTokenScreen('تعذر الاتصال بخادم التحقق. يرجى المحاولة لاحقاً.');
+        return false;
+    }
+}
+
+document.getElementById('confirm-btn').addEventListener('click', () => {
+    verifyToken(tokenInput.value);
+});
+
+document.getElementById('no-token-btn').addEventListener('click', () => {
+    window.location.href = 'token.html';
+});
+
+tokenInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter') verifyToken(tokenInput.value);
+});
+
+async function validateOnLoad() {
+    const savedToken = localStorage.getItem('nexora_token');
+    if (!savedToken) {
+        showTokenScreen('يرجى إدخال التوكن للمتابعة.');
         return;
     }
-})();
+    await verifyToken(savedToken);
+}
 
-// الباقي من الأكواد (تحديث، إلخ) يظل كما هو
+validateOnLoad();
+
+expirationTimer = setInterval(() => {
+    if (tokenExpiresAt !== null && Date.now() >= tokenExpiresAt) {
+        showExpiredScreen();
+        return;
+    }
+
+    const savedToken = localStorage.getItem('nexora_token');
+    if (savedToken && mainScreen.classList.contains('active')) {
+        verifyToken(savedToken);
+    }
+}, 60000);
 </script>
 </body>
-    </html>
+</html>
