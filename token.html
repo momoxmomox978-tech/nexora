@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>NEXORA ULTRA · بوابة التحقق</title>
+<title>Nexora Ultra · بوابة التحقق</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
     :root {
@@ -128,6 +128,7 @@
 </div>
 
 <script>
+    // رابط البوت الصحيح (مضمون)
     const API_URL = "https://bot-production-027c16f9.up.railway.app/api/verify-token";
 
     async function verifyToken() {
@@ -136,6 +137,7 @@
         const resultDiv = document.getElementById('result');
         const token = tokenInput.value.trim();
 
+        // 1. التحقق من أن الحقل غير فارغ
         if (!token) {
             resultDiv.className = 'result error';
             resultDiv.textContent = '⚠️ الرجاء إدخال رمز الوصول أولاً';
@@ -143,47 +145,60 @@
             return;
         }
 
+        // 2. تعطيل الزر وإظهار حالة التحميل
         verifyBtn.disabled = true;
         verifyBtn.innerHTML = 'جاري التحقق <span class="spinner"></span>';
         resultDiv.style.display = 'none';
 
         try {
+            // 3. إرسال الطلب إلى البوت
             const response = await fetch(`${API_URL}?token=${encodeURIComponent(token)}`);
-            if (!response.ok) throw new Error('Network error');
+            
+            // 4. التحقق من صحة الاستجابة
+            if (!response.ok) {
+                throw new Error(`HTTP Error: ${response.status}`);
+            }
+
             const data = await response.json();
 
+            // 5. معالجة النتيجة
             if (data.valid === true) {
+                // نجاح التحقق
                 resultDiv.className = 'result success';
                 resultDiv.innerHTML = '✅ تم التحقق بنجاح! <br> سيتم توجيهك للموقع الآن...';
                 resultDiv.style.display = 'block';
 
-                // حفظ التوكن في المتصفح لقراءته في index.html
+                // حفظ التوكن في المتصفح
                 localStorage.setItem('nexora_token', token);
-
-                // إذا كان هناك تاريخ انتهاء، احفظه أيضاً
                 if (data.expiresAt) {
                     localStorage.setItem('nexora_expires', data.expiresAt);
                 }
 
+                // توجيه المستخدم بعد 1.5 ثانية
                 setTimeout(() => {
                     window.location.href = 'index.html';
                 }, 1500);
             } else {
+                // فشل التحقق
                 resultDiv.className = 'result error';
                 resultDiv.textContent = '❌ رمز الوصول غير صحيح أو منتهي الصلاحية.';
                 resultDiv.style.display = 'block';
                 verifyBtn.disabled = false;
                 verifyBtn.innerHTML = 'تحقق وادخل';
             }
+
         } catch (error) {
+            // 6. معالجة الأخطاء (مثل انقطاع الاتصال)
+            console.error('Error:', error);
             resultDiv.className = 'result error';
-            resultDiv.textContent = '⚠️ تعذر الاتصال بالخادم. يرجى المحاولة لاحقاً.';
+            resultDiv.textContent = `⚠️ تعذر الاتصال بالخادم. ${error.message}`;
             resultDiv.style.display = 'block';
             verifyBtn.disabled = false;
             verifyBtn.innerHTML = 'تحقق وادخل';
         }
     }
 
+    // السماح بالضغط على Enter
     document.getElementById('token-input').addEventListener('keypress', function(e) {
         if (e.key === 'Enter') verifyToken();
     });
