@@ -6,301 +6,70 @@
 <title>NEXORA ULTRA · بوابة التحقق</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-    :root {
-        --bg: #0a0a0f;
-        --card: #12121a;
-        --border: #2a2a3a;
-        --primary: #7c5cff;
-        --accent: #00e5c7;
-        --text: #f0f0f5;
-        --muted: #9a9ab0;
-        --danger: #ff4d6a;
-        --success: #00c853;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-        font-family: 'Cairo', sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-        background-image: 
-            radial-gradient(ellipse 80% 50% at 20% -10%, rgba(124, 92, 255, 0.15), transparent),
-            radial-gradient(ellipse 60% 40% at 80% 110%, rgba(0, 229, 199, 0.1), transparent);
-    }
-
-    .card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 24px;
-        padding: 40px 30px;
-        width: 100%;
-        max-width: 420px;
-        text-align: center;
-        box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-        animation: slideUp 0.5s ease;
-    }
-
-    @keyframes slideUp {
-        from { opacity: 0; transform: translateY(30px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-
-    .logo {
-        width: 80px;
-        height: 80px;
-        background: linear-gradient(135deg, var(--primary), var(--accent));
-        border-radius: 24px;
-        margin: 0 auto 24px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 36px;
-        font-weight: 800;
-        color: #fff;
-        box-shadow: 0 10px 30px rgba(124, 92, 255, 0.4);
-    }
-
-    h1 {
-        font-size: 1.6rem;
-        font-weight: 800;
-        margin-bottom: 8px;
-        background: linear-gradient(90deg, #fff, var(--accent));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-    }
-
-    p.subtitle {
-        color: var(--muted);
-        font-size: 0.95rem;
-        margin-bottom: 30px;
-        line-height: 1.6;
-    }
-
-    .input-group {
-        position: relative;
-        margin-bottom: 20px;
-    }
-
-    .input-group input {
-        width: 100%;
-        padding: 16px 18px;
-        background: #1a1a25;
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        color: var(--text);
-        font-family: 'Cairo', sans-serif;
-        font-size: 1rem;
-        outline: none;
-        transition: all 0.2s;
-        text-align: center;
-        letter-spacing: 1px;
-    }
-
-    .input-group input:focus {
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.2);
-    }
-
-    .input-group input::placeholder {
-        color: var(--muted);
-        letter-spacing: 0;
-    }
-
-    .btn {
-        width: 100%;
-        padding: 16px;
-        border: none;
-        border-radius: 14px;
-        font-family: 'Cairo', sans-serif;
-        font-size: 1.05rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.2s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-    }
-
-    .btn-primary {
-        background: linear-gradient(135deg, var(--primary), #5a3fd9);
-        color: #fff;
-        box-shadow: 0 8px 24px rgba(124, 92, 255, 0.35);
-    }
-
-    .btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 12px 32px rgba(124, 92, 255, 0.45);
-    }
-
-    .btn-primary:disabled {
-        opacity: 0.7;
-        cursor: not-allowed;
-        transform: none;
-    }
-
-    .result {
-        display: none;
-        margin-top: 20px;
-        padding: 15px;
-        border-radius: 12px;
-        font-weight: 700;
-        font-size: 0.95rem;
-        animation: fadeIn 0.3s ease;
-    }
-
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(-10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-
-    .result.success {
-        background: rgba(0, 200, 83, 0.1);
-        color: var(--success);
-        border: 1px solid rgba(0, 200, 83, 0.3);
-    }
-
-    .result.error {
-        background: rgba(255, 77, 106, 0.1);
-        color: var(--danger);
-        border: 1px solid rgba(255, 77, 106, 0.3);
-    }
-
-    .footer-text {
-        margin-top: 30px;
-        font-size: 0.8rem;
-        color: var(--muted);
-    }
-
-    .spinner {
-        display: inline-block;
-        width: 16px;
-        height: 16px;
-        border: 2px solid rgba(255, 255, 255, 0.3);
-        border-top-color: #fff;
-        border-radius: 50%;
-        animation: spin 0.8s linear infinite;
-        margin-left: 8px;
-    }
-
-    @keyframes spin {
-        to { transform: rotate(360deg); }
-    }
+:root{--bg:#0a0a0f;--card:#12121a;--border:#2a2a3a;--primary:#7c5cff;--accent:#00e5c7;--text:#f0f0f5;--muted:#9a9ab0;--danger:#ff4d6a;--success:#00c853}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background-image:radial-gradient(ellipse 80% 50% at 20% -10%,rgba(124,92,255,.15),transparent),radial-gradient(ellipse 60% 40% at 80% 110%,rgba(0,229,199,.1),transparent)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:40px 30px;width:100%;max-width:420px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:slideUp .5s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.logo{width:80px;height:80px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:24px;margin:0 auto 24px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#fff;box-shadow:0 10px 30px rgba(124,92,255,.4)}
+h1{font-size:1.6rem;font-weight:800;margin-bottom:8px;background:linear-gradient(90deg,#fff,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+p.subtitle{color:var(--muted);font-size:.95rem;margin-bottom:30px;line-height:1.6}
+.input-group{position:relative;margin-bottom:20px}.input-group input{width:100%;padding:16px 18px;background:#1a1a25;border:1px solid var(--border);border-radius:14px;color:var(--text);font-family:'Cairo',sans-serif;font-size:1rem;outline:none;text-align:center;letter-spacing:1px}.input-group input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(124,92,255,.2)}
+.btn{width:100%;padding:16px;border:0;border-radius:14px;font-family:'Cairo',sans-serif;font-size:1.05rem;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}.btn-primary{background:linear-gradient(135deg,var(--primary),#5a3fd9);color:#fff;box-shadow:0 8px 24px rgba(124,92,255,.35)}.btn-primary:disabled{opacity:.7;cursor:wait}
+.result{display:none;margin-top:20px;padding:15px;border-radius:12px;font-weight:700;font-size:.95rem}.result.success{background:rgba(0,200,83,.1);color:var(--success);border:1px solid rgba(0,200,83,.3)}.result.error{background:rgba(255,77,106,.1);color:var(--danger);border:1px solid rgba(255,77,106,.3)}
+.footer-text{margin-top:30px;font-size:.8rem;color:var(--muted)}.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;margin-left:8px}@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-
 <div class="card">
-    <div class="logo">N</div>
-    <h1>NEXORA ULTRA</h1>
-    <p class="subtitle">بوابة التحقق من رمز الوصول (Token)</p>
-
-    <div class="input-group">
-        <input type="text" id="token-input" placeholder="أدخل رمز الوصول هنا..." autocomplete="off" spellcheck="false">
-    </div>
-
-    <button class="btn btn-primary" id="verify-btn" onclick="verifyToken()">
-        تحقق وادخل
-    </button>
-
-    <div id="result" class="result"></div>
-
-    <div class="footer-text">
-        NEXORA ULTRA © 2024
-    </div>
+  <div class="logo">N</div><h1>NEXORA ULTRA</h1>
+  <p class="subtitle">بوابة التحقق من رمز الوصول (Token)</p>
+  <div class="input-group"><input type="password" id="token-input" placeholder="أدخل رمز الوصول هنا..." autocomplete="off" spellcheck="false"></div>
+  <button class="btn btn-primary" id="verify-btn" type="button">تحقق وادخل</button>
+  <div id="result" class="result" role="status" aria-live="polite"></div>
+  <div class="footer-text">NEXORA ULTRA © 2024</div>
 </div>
-
 <script>
-    // رابط البوت (تأكد من تطابقه مع رابط Railway الخاص بك)
-    const API_URL = "https://bot-production-027c16f9.up.railway.app/api/verify-token";
-
-    async function verifyToken() {
-        const tokenInput = document.getElementById('token-input');
-        const verifyBtn = document.getElementById('verify-btn');
-        const resultDiv = document.getElementById('result');
-        const token = tokenInput.value.trim();
-
-        // التحقق من أن الحقل غير فارغ
-        if (!token) {
-            resultDiv.className = 'result error';
-            resultDiv.textContent = '⚠️ الرجاء إدخال رمز الوصول أولاً';
-            resultDiv.style.display = 'block';
-            return;
-        }
-
-        // تعطيل الزر وإظهار حالة التحميل
-        verifyBtn.disabled = true;
-        verifyBtn.innerHTML = 'جاري التحقق <span class="spinner"></span>';
-        resultDiv.style.display = 'none';
-
-        try {
-            // إرسال الطلب للبوت
-            const response = await fetch(`${API_URL}?token=${encodeURIComponent(token)}`);
-            
-            if (!response.ok) {
-                throw new Error('Network response was not ok');
-            }
-
-            const data = await response.json();
-
-            if (data.valid === true) {
-                // نجاح التحقق
-                resultDiv.className = 'result success';
-                resultDiv.innerHTML = '✅ تم التحقق بنجاح! <br> سيتم توجيهك إلى الموقع الآن...';
-                resultDiv.style.display = 'block';
-
-                // حفظ التوكن وحالة التحقق وتاريخ الانتهاء في المتصفح
-                localStorage.setItem('nexora_token', token);
-                localStorage.setItem('nexora_auth', 'yes');
-                const expiresAt = data.expiresAt;
-                localStorage.removeItem('nexora_expires');
-                localStorage.setItem(
-                    'nexora_expires',
-                    expiresAt !== undefined && expiresAt !== null && expiresAt !== ''
-                        ? String(expiresAt)
-                        : 'never'
-                );
-
-                // توجيه المستخدم إلى الموقع الرئيسي؛ localStorage متاح أيضاً من index.html
-                setTimeout(() => {
-                    window.location.href = 'index.html';
-                }, 2000);
-
-            } else {
-                // فشل التحقق
-                resultDiv.className = 'result error';
-                resultDiv.textContent = '❌ رمز الوصول غير صحيح أو منتهي الصلاحية.';
-                resultDiv.style.display = 'block';
-                
-                // إعادة تفعيل الزر
-                verifyBtn.disabled = false;
-                verifyBtn.innerHTML = 'تحقق وادخل';
-            }
-
-        } catch (error) {
-            // خطأ في الاتصال
-            resultDiv.className = 'result error';
-            resultDiv.textContent = '⚠️ تعذر الاتصال بالخادم. يرجى المحاولة لاحقاً.';
-            resultDiv.style.display = 'block';
-            
-            verifyBtn.disabled = false;
-            verifyBtn.innerHTML = 'تحقق وادخل';
-        }
+'use strict';
+const API_URL = 'https://bot-production-027c16f9.up.railway.app/api/verify-token';
+const tokenInput = document.getElementById('token-input');
+const verifyBtn = document.getElementById('verify-btn');
+const resultDiv = document.getElementById('result');
+function showResult(type, message) {
+  resultDiv.className = `result ${type}`;
+  resultDiv.textContent = message;
+  resultDiv.style.display = 'block';
+}
+async function verifyToken() {
+  const token = tokenInput.value.trim();
+  if (!token) { showResult('error', '⚠️ الرجاء إدخال رمز الوصول أولاً'); return; }
+  verifyBtn.disabled = true;
+  verifyBtn.innerHTML = 'جاري التحقق <span class="spinner" aria-hidden="true"></span>';
+  resultDiv.style.display = 'none';
+  try {
+    const response = await fetch(`${API_URL}?token=${encodeURIComponent(token)}`, { cache: 'no-store' });
+    if (!response.ok) throw new Error('Verification service returned an error');
+    const data = await response.json();
+    if (!data || data.valid !== true) {
+      localStorage.removeItem('nexora_token');
+      localStorage.removeItem('nexora_expires');
+      showResult('error', '❌ رمز الوصول غير صحيح أو منتهي الصلاحية.');
+      return;
     }
-
-    // السماح بالضغط على Enter
-    document.getElementById('token-input').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            verifyToken();
-        }
-    });
+    const expiresAt = data.expiresAt;
+    localStorage.setItem('nexora_token', token);
+    localStorage.setItem('nexora_expires', expiresAt !== undefined && expiresAt !== null && expiresAt !== '' ? String(expiresAt) : 'never');
+    showResult('success', '✅ تم التحقق بنجاح! سيتم توجيهك إلى الموقع الآن...');
+    window.setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+  } catch (error) {
+    showResult('error', '⚠️ تعذر الاتصال بالخادم. يرجى المحاولة لاحقاً.');
+  } finally {
+    verifyBtn.disabled = false;
+    verifyBtn.textContent = 'تحقق وادخل';
+  }
+}
+verifyBtn.addEventListener('click', verifyToken);
+tokenInput.addEventListener('keydown', event => { if (event.key === 'Enter') verifyToken(); });
 </script>
-
 </body>
 </html>
