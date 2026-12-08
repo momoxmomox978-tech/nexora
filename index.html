@@ -179,12 +179,52 @@ body.light-theme .result-snippet{color:#4d5156}
 .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--bbar);color:var(--btext);padding:12px 20px;border-radius:12px;font-size:13.5px;z-index:300;opacity:0;transition:all .3s ease;box-shadow:0 8px 28px rgba(0,0,0,.35);border:1px solid var(--bborder);font-family:Inter,sans-serif;max-width:90%;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .safe-indicator{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#81c995;margin-left:8px}
+
+/* ==========================================
+   شاشة انتهاء صلاحية التوكن
+   ========================================== */
+.expiry-screen{
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:rgba(10,10,15,.96);
+  color:var(--text);
+  text-align:center;
+}
+.expiry-screen.active{display:flex}
+.expiry-card{
+  width:100%;
+  max-width:440px;
+  padding:36px 26px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:24px;
+  box-shadow:var(--shadow);
+  animation:slideUp .35s ease;
+}
+.expiry-card h2{margin-bottom:12px;font-size:1.6rem;color:var(--danger)}
+.expiry-card p{margin-bottom:22px;color:var(--muted);line-height:1.8}
+
 @media(max-width:600px){.search-logo h1{font-size:2.5rem}.browser-topbar{padding:6px;gap:5px}.exit-btn{padding:4px 8px;font-size:11px}.tabs-bar{display:none}.result-title{font-size:16px}.float-btns{bottom:14px;right:10px}.float-btn{width:40px;height:40px;font-size:15px}.side-panel{width:280px;right:-290px}}
 </style>
 </head>
 <body>
 <div class="bg-glow"></div>
 <div class="particles" id="particles"></div>
+
+<!-- شاشة انتهاء الصلاحية -->
+<div class="expiry-screen" id="expiry-screen" role="dialog" aria-modal="true" aria-labelledby="expiry-title">
+  <div class="expiry-card">
+    <div class="logo">NX</div>
+    <h2 id="expiry-title">انتهت صلاحية التوكن</h2>
+    <p id="expiry-message">انتهت صلاحية التوكن أو لم يعد صالحاً. أدخل توكناً صالحاً للمتابعة.</p>
+    <button class="btn btn-primary" id="expiry-login-btn">العودة لتسجيل الدخول</button>
+  </div>
+</div>
 
 <div id="token-screen" class="screen active">
 <div class="card">
@@ -321,9 +361,21 @@ const tokenInput=document.getElementById('token-input'),errorMsg=document.getEle
 function showError(msg){errorMsg.textContent=msg;errorMsg.classList.add('show');setTimeout(()=>errorMsg.classList.remove('show'),3000)}
 
 // ==========================================
-// الحماية الجديدة (التحقق عبر البوت)
+// الحماية الجديدة (التحقق عبر البوت) + شاشة الانتهاء
 // ==========================================
 const TOKEN_VERIFY_URL = 'https://bot-production-027c16f9.up.railway.app/api/verify-token';
+const TOKEN_EXPIRY_KEY = 'nexora_token_expires_at';
+let expiryWarningShownFor = null;
+
+function normalizeExpiry(value) {
+    if (value === null || value === undefined || value === '') return null;
+    const numericValue = Number(value);
+    if (Number.isFinite(numericValue)) {
+        return numericValue < 1e12 ? numericValue * 1000 : numericValue;
+    }
+    const parsedValue = Date.parse(value);
+    return Number.isFinite(parsedValue) ? parsedValue : null;
+}
 
 async function requestTokenValidation(token) {
     const response = await fetch(`${TOKEN_VERIFY_URL}?token=${encodeURIComponent(token)}`, {
@@ -333,10 +385,46 @@ async function requestTokenValidation(token) {
     });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const data = await response.json();
-    return data?.valid === true;
+    if (data?.valid !== true) {
+        localStorage.removeItem(TOKEN_EXPIRY_KEY);
+        return false;
+    }
+    const expiresAt = normalizeExpiry(data.expiresAt ?? data.expires_at);
+    if (expiresAt !== null) {
+        localStorage.setItem(TOKEN_EXPIRY_KEY, String(expiresAt));
+    } else {
+        localStorage.removeItem(TOKEN_EXPIRY_KEY);
+    }
+    return true;
+}
+
+function showExpiredScreen(message = 'انتهت صلاحية التوكن أو لم يعد صالحاً. أدخل توكناً صالحاً للمتابعة.') {
+    localStorage.removeItem('nexora_token');
+    localStorage.removeItem(TOKEN_EXPIRY_KEY);
+    document.getElementById('expiry-message').textContent = message;
+    document.getElementById('expiry-screen').classList.add('active');
+    tokenScreen.classList.remove('active');
+    mainScreen.classList.remove('active');
+    browserScreen.classList.remove('active');
+}
+
+function checkLocalTokenExpiry() {
+    const storedExpiry = Number(localStorage.getItem(TOKEN_EXPIRY_KEY));
+    if (!Number.isFinite(storedExpiry) || storedExpiry <= 0) return false;
+    const remaining = storedExpiry - Date.now();
+    if (remaining <= 0) {
+        showExpiredScreen();
+        return true;
+    }
+    if (remaining <= 5 * 60 * 1000 && expiryWarningShownFor !== storedExpiry) {
+        expiryWarningShownFor = storedExpiry;
+        showToast('تنبيه: ستنتهي صلاحية التوكن خلال 5 دقائق أو أقل.', 10000);
+    }
+    return false;
 }
 
 function showTokenEntry(message = '') {
+    document.getElementById('expiry-screen').classList.remove('active');
     tokenScreen.classList.add('active');
     mainScreen.classList.remove('active');
     browserScreen.classList.remove('active');
@@ -344,10 +432,16 @@ function showTokenEntry(message = '') {
 }
 
 function showMainScreen() {
+    document.getElementById('expiry-screen').classList.remove('active');
     tokenScreen.classList.remove('active');
     browserScreen.classList.remove('active');
     mainScreen.classList.add('active');
 }
+
+document.getElementById('expiry-login-btn').addEventListener('click', () => {
+    document.getElementById('expiry-screen').classList.remove('active');
+    showTokenEntry();
+});
 
 async function submitToken(token) {
     const value = (token || '').trim();
@@ -359,6 +453,7 @@ async function submitToken(token) {
             showTokenEntry('التوكن غير صالح أو منتهي الصلاحية');
             return false;
         }
+        if (checkLocalTokenExpiry()) return false;
         localStorage.setItem('nexora_token', value);
         showMainScreen();
         return true;
@@ -377,26 +472,28 @@ document.getElementById('no-token-btn').addEventListener('click', () => showErro
     const token = localStorage.getItem('nexora_token');
     if (!token) { showTokenEntry(); return; }
     try {
-        if (await requestTokenValidation(token)) { showMainScreen(); }
-        else {
-            localStorage.removeItem('nexora_token');
-            showTokenEntry('التوكن غير صالح أو منتهي الصلاحية');
+        if (await requestTokenValidation(token)) {
+            if (!checkLocalTokenExpiry()) showMainScreen();
+        } else {
+            showExpiredScreen('التوكن منتهي أو لم يعد صالحاً. أدخل توكناً صالحاً للمتابعة.');
         }
     } catch (error) {
         showTokenEntry('تعذر الاتصال بخادم التحقق. أعد المحاولة.');
     }
 })();
 
-// إعادة التحقق كل دقيقة
+// فحص الانتهاء محلياً وإعادة التحقق من الخادم كل دقيقة
 setInterval(async () => {
+    if (checkLocalTokenExpiry()) return;
     const token = localStorage.getItem('nexora_token');
     if (!token) return;
     try {
         const valid = await requestTokenValidation(token);
         if (!valid) {
-            localStorage.removeItem('nexora_token');
-            showTokenEntry('انتهت صلاحية التوكن أو لم يعد صالحاً');
+            showExpiredScreen('انتهت صلاحية التوكن أو لم يعد صالحاً. أدخل توكناً صالحاً للمتابعة.');
+            return;
         }
+        checkLocalTokenExpiry();
     } catch (error) {}
 }, 60 * 1000);
 
